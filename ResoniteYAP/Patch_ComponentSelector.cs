@@ -9,7 +9,7 @@ namespace YAP;
 [HarmonyPatch(typeof(ComponentSelector), "SetupUI")]
 public static class Patch_SetupUI
 {
-    public static bool Prefix(ComponentSelector __instance, LocaleString title, float2 size, SyncRef<Slot> ____uiRoot, Sync<string> ____rootPath, SyncType ____genericType)
+    public static bool Prefix(ComponentSelector __instance, SyncRef<Slot> ____uiRoot, Sync<string> ____rootPath, SyncType ____genericType)
     {
         // delegates
         ButtonEventHandler<string>? onAddPressed = __instance.GetType()
@@ -26,7 +26,7 @@ public static class Patch_SetupUI
         }
 
         // init
-        UIBuilder ui = RadiantUI_Panel.SetupPanel(__instance.Slot, title, size);
+        UIBuilder ui = RadiantUI_Panel.SetupPanel(__instance.Slot, Plugin.SelectorTitle!.Value, Plugin.SelectorSize!.Value);
         RadiantUI_Constants.SetupEditorStyle(ui, extraPadding: true);
         ui.Style.TextAlignment = Alignment.MiddleLeft;
         ui.Style.ForceExpandHeight = false;
@@ -34,7 +34,7 @@ public static class Patch_SetupUI
         // bar
         ui.VerticalLayout(8f, 8f);
         ui.HorizontalLayout(8f);
-        ui.Style.MinHeight = 64f;
+        ui.Style.MinHeight = Plugin.SearchSize!.Value;
         ui.Style.FlexibleWidth = 1f;
         TextField searchbar = ui.TextField(defaultText: null!, promptText: "<alpha=#77>Search...", parseRTF: false);
         searchbar.Editor.Target.FinishHandling.Value = TextEditor.FinishAction.NullOnWhitespace;
@@ -78,7 +78,7 @@ public static class Patch_SetupUI
         // in fact get properly GC'd
         searchbar.Text.CaretPosition.OnValueChange += picker.CaretPositionChanged;
         searchbar.Text.Content.OnValueChange += picker.SearchTermChanged;
-        searchbar.Text.Content.Changed += _ => __instance.World.RunSynchronously(delegate { scrollRect.NormalizedPosition.Value = new float2(); });
+        searchbar.Text.Content.Changed += _ => __instance.World.RunSynchronously(() => scrollRect.NormalizedPosition.Value = new float2());
         ____genericType.OnValueChange += picker.GenericTypeChanged;
 
         return false;

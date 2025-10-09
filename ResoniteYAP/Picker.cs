@@ -31,7 +31,7 @@ public class Picker
         RadiantUI_Constants.SetupEditorStyle(_searchUi, extraPadding: true);
         _searchUi.Style.TextAlignment = Plugin.TextAlignment!.Value;
         _searchUi.Style.ButtonTextAlignment = Plugin.TextAlignment.Value;
-        _searchUi.Style.MinHeight = Plugin.ShowPath!.Value ? 64f : 32f;
+        _searchUi.Style.MinHeight = Plugin.UseCustomResultSize!.Value ? Plugin.ResultSize!.Value : Plugin.ShowPath!.Value ? 64f : 32f;
 
         // only want the search xor normal selectors to be active
         BooleanValueDriver<bool> bvd = searchRoot.Parent.Parent.AttachComponent<BooleanValueDriver<bool>>();
@@ -117,9 +117,22 @@ public class Picker
                     arg = _normRoot.World.Types.EncodeType(typeInfo.Type);
                 }
                 
-                string? orbs = Plugin.ShowCircle!.Value ? $"<color={(genericType ?? typeInfo.Type).GetTypeColor().ToHexString()}><sprite name=\"circle\" tint=true></color>" : null;
+                string baseLabel = $"<noparse={label.Length}>{label}";
 
-                Button button = _searchUi.Button(Plugin.ShowPath!.Value ? $"{orbs}<noparse={label.Length}>{label}<br><color={color.SetValue(1f).ToHexString()}><size=62%><line-height=133%>[{path}]</closeall>" : label, color, pressed, arg, doubleTime);
+                if (Plugin.ShowCircle!.Value)
+                {
+                    string circleColor = (genericType ?? typeInfo.Type).GetTypeColor().ToHexString();
+                    baseLabel = $"<color={circleColor}><sprite name=\"circle\" tint=true></color>{baseLabel}";
+                }
+
+                if (Plugin.ShowPath!.Value)
+                {
+                    string newline = Plugin.PathNewLine!.Value ? "<br>" : "  ";
+                    string pathColor = color.SetValue(1f).ToHexString();
+                    baseLabel = $"{baseLabel}{newline}<color={pathColor}><size=62%><line-height=133%><nobr>[{path}]</closeall>";
+                }
+
+                Button button = _searchUi.Button(baseLabel, color, pressed, arg, doubleTime);
                 button.Slot.OrderOffset = order;
                 if (Plugin.ShowPath.Value)
                 {
