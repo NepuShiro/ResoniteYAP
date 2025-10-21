@@ -70,10 +70,13 @@ public class Picker
             {
                 fieldValue = stringField.Value[..i];
                 fieldGeneric = stringField.Value[i..].TrimEnd();
+                if (fieldGeneric == "<>") {
+                    fieldGeneric = "<dummy>";
+                }
             }
 
             float doubleTime = Plugin.SingleClick!.Value ? 0f : 0.35f;
-            foreach (Util.TypeInfo typeInfo in Util.FindMatches(fieldValue, _matchType, Plugin.SearchLimit!.Value))
+            foreach (Util.TypeInfo typeInfo in Util.AlgorithmDelegate(fieldValue, _matchType, Plugin.SearchLimit!.Value))
             {
                 bool isGeneric = typeInfo.Type.IsGenericTypeDefinition;
                 colorX color = isGeneric ? RadiantUI_Constants.Sub.GREEN : RadiantUI_Constants.Sub.CYAN;

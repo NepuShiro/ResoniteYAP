@@ -13,11 +13,13 @@ namespace YAP;
 public class Plugin : BasePlugin
 {
     internal new static ManualLogSource Log = null!;
-    
+
+    internal static ConfigEntry<bool>? Enabled;
     internal static ConfigEntry<bool>? SingleClick;
     internal static ConfigEntry<int>? SearchLimit;
+    internal static ConfigEntry<MatchAlgo>? MatchAlgorithm;
     internal static ConfigEntry<string>? SelectorTitle;
-    
+
     internal static ConfigEntry<float2>? SelectorSize;
     internal static ConfigEntry<Alignment>? TextAlignment;
     internal static ConfigEntry<float>? SearchSize;
@@ -32,9 +34,11 @@ public class Plugin : BasePlugin
     {
         Log = base.Log;
 
+        Enabled = Config.Bind("General", "Enabled", true, "Enable the search in the component selector.");
         SingleClick = Config.Bind("General", "Single Click", false, "Use single click instead of double click for search results.");
         SearchLimit = Config.Bind("General", "Search Limit", 50, new ConfigDescription("Amount of search results to show (5-200)", new AcceptableValueRange<int>(5, 200)));
-        SelectorTitle = Config.Bind("General", "Selector Title", "Components", "Title of the component selector.");
+        MatchAlgorithm = Config.Bind("General", "Algorithm", MatchAlgo.Fzy, "Algorithm to use for matching search terms.");
+        SelectorTitle = Config.Bind("General", "Selector Title", "ComponentSelector.Title", "Title of the component selector.");
 
         SelectorSize = Config.Bind("Layout", "Selector Size", new float2(640f, 1200f), "Size of the component selector.");
         TextAlignment = Config.Bind("Layout", "Text Alignment", Alignment.MiddleLeft, "Text alignment for search results.");
@@ -46,8 +50,14 @@ public class Plugin : BasePlugin
         ShowPath = Config.Bind("Display", "Show Path", false, "Show the path to the selected component.");
         PathNewLine = Config.Bind("Display", "Path Newline", true, "Use a newline for the path.");
 
-        HarmonyInstance.PatchAll();
+        MatchAlgorithm.SettingChanged += (_, _) => Util.AlgorithmDelegate = MatchAlgorithm.Value switch
+        {
+            MatchAlgo.CherryPick => Util.FindMatchesCherryPick,
+            _                    => Util.FindMatchesFzy,
+        };
         ResoniteHooks.OnEngineReady += Util.InitLibrary;
+
+        HarmonyInstance.PatchAll();
 
         Log.LogInfo($"Plugin {PluginMetadata.GUID} is loaded!");
     }

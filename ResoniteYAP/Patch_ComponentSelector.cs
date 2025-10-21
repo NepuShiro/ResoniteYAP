@@ -11,6 +11,8 @@ public static class Patch_SetupUI
 {
     public static bool Prefix(ComponentSelector __instance, SyncRef<Slot> ____uiRoot, Sync<string> ____rootPath, SyncType ____genericType)
     {
+        if (!Plugin.Enabled!.Value) return true;
+
         // delegates
         ButtonEventHandler<string>? onAddPressed = __instance.GetType()
                                                              .GetMethod("OnAddComponentPressed", BindingFlags.NonPublic | BindingFlags.Instance)?
@@ -26,7 +28,7 @@ public static class Patch_SetupUI
         }
 
         // init
-        UIBuilder ui = RadiantUI_Panel.SetupPanel(__instance.Slot, Plugin.SelectorTitle!.Value, Plugin.SelectorSize!.Value);
+        UIBuilder ui = RadiantUI_Panel.SetupPanel(__instance.Slot, Plugin.SelectorTitle!.Value.AsLocaleKey(), Plugin.SelectorSize!.Value);
         RadiantUI_Constants.SetupEditorStyle(ui, extraPadding: true);
         ui.Style.TextAlignment = Alignment.MiddleLeft;
         ui.Style.ForceExpandHeight = false;

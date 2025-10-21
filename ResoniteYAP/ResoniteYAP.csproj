@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>yosh, NepuShiro</Authors>
     <TargetFramework>net9.0</TargetFramework>
     <RepositoryUrl>https://github.com/NepuShiro/ResoniteYAP</RepositoryUrl>
