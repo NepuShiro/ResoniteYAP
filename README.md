@@ -3,7 +3,7 @@
 
 A [Resonite](https://resonite.com/) mod that allows you to search for components and protoflux nodes.
 
-Code is originally from [ResoniteYAP](https://git.unix.dog/yosh/ResoniteYAP/) by [Yosh](https://git.unix.dog/yosh/)
+Code is originally from [ResoniteYAP](https://git.unix.dog/yosh/some-resonite-mods/src/branch/main/YAP) by [Yosh](https://git.unix.dog/yosh/)
 
 ## Installation (Manual)
 1. Install [BepisLoader](https://github.com/ResoniteModding/BepisLoader) for Resonite.

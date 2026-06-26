@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Elements.Core;
 using FrooxEngine;
 using FrooxEngine.ProtoFlux;
@@ -56,21 +57,27 @@ public class Picker
         _searchRoot.World.RunSynchronously(delegate
         {
             _searchRoot.DestroyChildren();
-            if (stringField.Value == null)
+
+            string fieldValue = stringField.Value;
+            if (fieldValue == null)
             {
                 SwitchToNorm();
                 return;
             }
 
-            // split "base" part from generic part, keeps <>. idk if there's a better way to do this :/
-            string fieldValue = stringField.Value;
+            fieldValue = Plugin.SpaceGeneric!.Value && Plugin.MatchAlgorithm!.Value == MatchAlgo.Fzy ? fieldValue.Replace(' ', '<') : fieldValue;
+            fieldValue = string.Concat(fieldValue.Where(c => !char.IsWhiteSpace(c)));
+            fieldValue += new string('>', Math.Max(0, fieldValue.Aggregate(0, (d, c) => d + c switch { '<' => 1, '>' => -1, _ => 0 })));
+
+            // split "base" part from generic part, keeps < delimiter
             string? fieldGeneric = null;
-            int i = stringField.Value.IndexOf('<', StringComparison.Ordinal);
+            var i = fieldValue.IndexOf('<', StringComparison.Ordinal);
             if (i != -1)
             {
-                fieldValue = stringField.Value[..i];
-                fieldGeneric = stringField.Value[i..].TrimEnd();
-                if (fieldGeneric == "<>") {
+                fieldGeneric = fieldValue[i..];
+                fieldValue = fieldValue[..i];
+                if (fieldGeneric == "<>")
+                {
                     fieldGeneric = "<dummy>";
                 }
             }
@@ -89,16 +96,11 @@ public class Picker
                 Type? genericType = null;
                 if (isGeneric)
                 {
-                    try
-                    {
-                        // TODO (maybe): this isn't robust, needs to match ComponentSelector.BuildUI behavior.
-                        // works for all vanilla ones I think? unsure if plugins break it
-                        arg = Path.Combine(typeInfo.Category, typeInfo.Type.AssemblyQualifiedName!);
-                    }
-                    catch (ArgumentException)
-                    {
-                        continue;
-                    }
+                    if (typeInfo.Category == null || typeInfo.Type.AssemblyQualifiedName == null) continue;
+
+                    // TODO (maybe): this isn't robust, needs to match ComponentSelector.BuildUI behavior.
+                    // works for all vanilla types, but I'm unsure if plugins break it
+                    arg = Path.Combine(typeInfo.Category, typeInfo.Type.AssemblyQualifiedName!);
 
                     // try parsing if there's a <> as part of search
                     if (fieldGeneric != null)
@@ -119,7 +121,7 @@ public class Picker
                 {
                     arg = _normRoot.World.Types.EncodeType(typeInfo.Type);
                 }
-                
+
                 string baseLabel = $"<noparse={label.Length}>{label}";
 
                 if (Plugin.ShowCircle!.Value)
@@ -177,8 +179,6 @@ public class Picker
     // until after SetupUI, so I can't patch it in SetupUI
     public void RootPathValueChanged(SyncField<string> stringField)
     {
-        _matchType = stringField.Value?.StartsWith("ProtoFlux/Runtimes/") ?? false
-                ? Util.MatchType.ProtoFlux
-                : Util.MatchType.Components;
+        _matchType = stringField.Value?.StartsWith("ProtoFlux/Runtimes/") ?? false ? Util.MatchType.ProtoFlux : Util.MatchType.Components;
     }
 }

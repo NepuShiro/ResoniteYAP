@@ -18,6 +18,8 @@ public class Plugin : BasePlugin
     internal static ConfigEntry<bool>? SingleClick;
     internal static ConfigEntry<int>? SearchLimit;
     internal static ConfigEntry<MatchAlgo>? MatchAlgorithm;
+    internal static ConfigEntry<bool>? SpaceGeneric;
+    
     internal static ConfigEntry<string>? SelectorTitle;
 
     internal static ConfigEntry<float2>? SelectorSize;
@@ -38,6 +40,8 @@ public class Plugin : BasePlugin
         SingleClick = Config.Bind("General", "Single Click", false, "Use single click instead of double click for search results.");
         SearchLimit = Config.Bind("General", "Search Limit", 50, new ConfigDescription("Amount of search results to show (5-200)", new AcceptableValueRange<int>(5, 200)));
         MatchAlgorithm = Config.Bind("General", "Algorithm", MatchAlgo.Fzy, "Algorithm to use for matching search terms.");
+        SpaceGeneric = Config.Bind("General", "Space Generic", false, "Use space for opening generics (Fzy only)");
+
         SelectorTitle = Config.Bind("General", "Selector Title", "ComponentSelector.Title", "Title of the component selector.");
 
         SelectorSize = Config.Bind("Layout", "Selector Size", new float2(640f, 1200f), "Size of the component selector.");
